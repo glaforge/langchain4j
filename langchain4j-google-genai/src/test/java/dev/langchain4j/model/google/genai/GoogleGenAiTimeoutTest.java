@@ -40,14 +40,12 @@ import org.junit.jupiter.params.provider.MethodSource;
 class GoogleGenAiTimeoutTest {
 
     // language=json
-    private static final String ERROR_RESPONSE =
-            """
+    private static final String ERROR_RESPONSE = """
             {"error": {"code": 400, "message": "test error", "status": "INVALID_ARGUMENT"}}
             """;
 
     // language=json
-    private static final String PARTIAL_RESPONSE =
-            """
+    private static final String PARTIAL_RESPONSE = """
             {"candidates": [{"content": {"role": "model", "parts": [{"text": "Hel"}]}}]}
             """;
 
@@ -66,7 +64,8 @@ class GoogleGenAiTimeoutTest {
         serverExecutor = Executors.newCachedThreadPool();
         server.setExecutor(serverExecutor);
         server.start();
-        baseUrl = "http://" + loopback.getHostAddress() + ":" + server.getAddress().getPort();
+        baseUrl = "http://" + loopback.getHostAddress() + ":"
+                + server.getAddress().getPort();
     }
 
     @AfterEach
@@ -121,60 +120,76 @@ class GoogleGenAiTimeoutTest {
 
     static Stream<Named<Function<String, ThrowingCallable>>> requestsOfOtherClasses() {
         return Stream.of(
-                Named.of("embedding model", url -> () -> GoogleGenAiEmbeddingModel.builder()
-                        .apiKey("test-key")
-                        .apiEndpoint(url)
-                        .modelName("gemini-test")
-                        .maxRetries(0)
-                        .build()
-                        .embed("Hi")),
-                Named.of("image model", url -> () -> GoogleGenAiImageModel.builder()
-                        .apiKey("test-key")
-                        .apiEndpoint(url)
-                        .modelName("gemini-test")
-                        .maxRetries(0)
-                        .build()
-                        .generate("Hi")),
-                Named.of("text-to-speech model", url -> () -> GoogleGenAiTextToSpeechModel.builder()
-                        .apiKey("test-key")
-                        .apiEndpoint(url)
-                        .modelName("gemini-test")
-                        .maxRetries(0)
-                        .build()
-                        .synthesize("Hi")),
-                Named.of("token count estimator", url -> () -> GoogleGenAiTokenCountEstimator.builder()
-                        .apiKey("test-key")
-                        .apiEndpoint(url)
-                        .modelName("gemini-test")
-                        .maxRetries(0)
-                        .build()
-                        .estimateTokenCountInText("Hi")),
-                Named.of("model catalog", url -> () -> GoogleGenAiModelCatalog.builder()
-                        .apiKey("test-key")
-                        .apiEndpoint(url)
-                        .build()
-                        .listModels()),
-                Named.of("batch chat model", url -> () -> GoogleGenAiBatchChatModel.builder()
-                        .apiKey("test-key")
-                        .apiEndpoint(url)
-                        .modelName("gemini-test")
-                        .maxRetries(0)
-                        .build()
-                        .retrieve("batches/test")),
-                Named.of("batch embedding model", url -> () -> GoogleGenAiBatchEmbeddingModel.builder()
-                        .apiKey("test-key")
-                        .apiEndpoint(url)
-                        .modelName("gemini-test")
-                        .maxRetries(0)
-                        .build()
-                        .retrieve("batches/test")),
-                Named.of("batch image model", url -> () -> GoogleGenAiBatchImageModel.builder()
-                        .apiKey("test-key")
-                        .apiEndpoint(url)
-                        .modelName("gemini-test")
-                        .maxRetries(0)
-                        .build()
-                        .retrieve("batches/test")));
+                Named.of(
+                        "embedding model",
+                        url -> () -> GoogleGenAiEmbeddingModel.builder()
+                                .apiKey("test-key")
+                                .apiEndpoint(url)
+                                .modelName("gemini-test")
+                                .maxRetries(0)
+                                .build()
+                                .embed("Hi")),
+                Named.of(
+                        "image model",
+                        url -> () -> GoogleGenAiImageModel.builder()
+                                .apiKey("test-key")
+                                .apiEndpoint(url)
+                                .modelName("gemini-test")
+                                .maxRetries(0)
+                                .build()
+                                .generate("Hi")),
+                Named.of(
+                        "text-to-speech model",
+                        url -> () -> GoogleGenAiTextToSpeechModel.builder()
+                                .apiKey("test-key")
+                                .apiEndpoint(url)
+                                .modelName("gemini-test")
+                                .maxRetries(0)
+                                .build()
+                                .synthesize("Hi")),
+                Named.of(
+                        "token count estimator",
+                        url -> () -> GoogleGenAiTokenCountEstimator.builder()
+                                .apiKey("test-key")
+                                .apiEndpoint(url)
+                                .modelName("gemini-test")
+                                .maxRetries(0)
+                                .build()
+                                .estimateTokenCountInText("Hi")),
+                Named.of(
+                        "model catalog",
+                        url -> () -> GoogleGenAiModelCatalog.builder()
+                                .apiKey("test-key")
+                                .apiEndpoint(url)
+                                .build()
+                                .listModels()),
+                Named.of(
+                        "batch chat model",
+                        url -> () -> GoogleGenAiBatchChatModel.builder()
+                                .apiKey("test-key")
+                                .apiEndpoint(url)
+                                .modelName("gemini-test")
+                                .maxRetries(0)
+                                .build()
+                                .retrieve("batches/test")),
+                Named.of(
+                        "batch embedding model",
+                        url -> () -> GoogleGenAiBatchEmbeddingModel.builder()
+                                .apiKey("test-key")
+                                .apiEndpoint(url)
+                                .modelName("gemini-test")
+                                .maxRetries(0)
+                                .build()
+                                .retrieve("batches/test")),
+                Named.of(
+                        "batch image model",
+                        url -> () -> GoogleGenAiBatchImageModel.builder()
+                                .apiKey("test-key")
+                                .apiEndpoint(url)
+                                .modelName("gemini-test")
+                                .maxRetries(0)
+                                .build()
+                                .retrieve("batches/test")));
     }
 
     @Test
@@ -196,8 +211,10 @@ class GoogleGenAiTimeoutTest {
     @Test
     void should_limit_each_files_call_to_20_minutes_by_default() {
         respondWithError();
-        GoogleGenAiFiles files =
-                GoogleGenAiFiles.builder().apiKey("test-key").apiEndpoint(baseUrl).build();
+        GoogleGenAiFiles files = GoogleGenAiFiles.builder()
+                .apiKey("test-key")
+                .apiEndpoint(baseUrl)
+                .build();
 
         assertThatThrownBy(() -> files.getMetadata("files/test")).hasMessageContaining("test error");
 
@@ -221,8 +238,10 @@ class GoogleGenAiTimeoutTest {
     @Test
     void should_limit_each_caches_call_to_20_minutes_by_default() {
         respondWithError();
-        GoogleGenAiCaches caches =
-                GoogleGenAiCaches.builder().apiKey("test-key").apiEndpoint(baseUrl).build();
+        GoogleGenAiCaches caches = GoogleGenAiCaches.builder()
+                .apiKey("test-key")
+                .apiEndpoint(baseUrl)
+                .build();
 
         assertThatThrownBy(() -> caches.getCache("cachedContents/test")).hasMessageContaining("test error");
 
@@ -270,8 +289,9 @@ class GoogleGenAiTimeoutTest {
 
         // the tests above show that the timeout reaches the Google GenAI SDK, this one shows that the SDK enforces it.
         // the SDK does not retry a request that timed out, so the call fails soon after the timeout
-        assertTimeoutPreemptively(ofSeconds(10), () -> assertThatThrownBy(() -> model.chat("Hi"))
-                .isExactlyInstanceOf(TimeoutException.class));
+        assertTimeoutPreemptively(
+                ofSeconds(10),
+                () -> assertThatThrownBy(() -> model.chat("Hi")).isExactlyInstanceOf(TimeoutException.class));
     }
 
     @Test
